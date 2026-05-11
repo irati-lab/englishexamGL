@@ -1,0 +1,457 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  CheckCircle2, XCircle, Lock, Star, Trophy, 
+  School, Lightbulb, Compass, Medal, Printer,
+  Clock, Smartphone, VolumeX, Shirt, BookOpen, Users, AlertTriangle, Snowflake,
+  Activity, Book, Dribbble, Thermometer, Car, Film, MountainSnow, CircleDashed, Gamepad2, Utensils
+} from 'lucide-react';
+
+// DATOS DE LAS MISIONES
+const missionsData = {
+  1: {
+    title: "Misión 1: Las reglas del cole",
+    icon: School,
+    theme: {
+      bg: "bg-sky-50", text: "text-sky-800", btnText: "text-sky-700",
+      btnHover: "hover:bg-sky-50", btnBorder: "border-sky-100",
+      btnActive: "bg-sky-400", barBg: "bg-sky-100", barFill: "bg-sky-500",
+      blank: "border-sky-300 bg-sky-50", iconColor: "text-sky-400"
+    }
+  },
+  2: {
+    title: "Misión 2: Dando consejos",
+    icon: Lightbulb,
+    theme: {
+      bg: "bg-emerald-50", text: "text-emerald-800", btnText: "text-emerald-700",
+      btnHover: "hover:bg-emerald-50", btnBorder: "border-emerald-100",
+      btnActive: "bg-emerald-400", barBg: "bg-emerald-100", barFill: "bg-emerald-500",
+      blank: "border-emerald-300 bg-emerald-50", iconColor: "text-emerald-400"
+    }
+  },
+  3: {
+    title: "Misión 3: Situaciones del día a día",
+    icon: Compass,
+    theme: {
+      bg: "bg-amber-50", text: "text-amber-800", btnText: "text-amber-700",
+      btnHover: "hover:bg-amber-50", btnBorder: "border-amber-100",
+      btnActive: "bg-amber-400", barBg: "bg-amber-100", barFill: "bg-amber-500",
+      blank: "border-amber-300 bg-amber-50", iconColor: "text-amber-400"
+    }
+  },
+  4: {
+    title: "Misión 4: Historias de los Juegos Olímpicos",
+    icon: Medal,
+    theme: {
+      bg: "bg-fuchsia-50", text: "text-fuchsia-800", btnText: "text-fuchsia-700",
+      btnHover: "hover:bg-fuchsia-50", btnBorder: "border-fuchsia-100",
+      btnActive: "bg-fuchsia-400", barBg: "bg-fuchsia-100", barFill: "bg-fuchsia-500",
+      blank: "border-fuchsia-300 bg-fuchsia-50", iconColor: "text-fuchsia-400"
+    }
+  }
+};
+
+// PREGUNTAS CON ICONOS
+const questions = [
+  { id: 1, missionId: 1, Icon: Clock, part1: "You ", part2: " arrive on time.", options: ["must", "mustn't"], correct: "must" },
+  { id: 2, missionId: 1, Icon: Smartphone, part1: "You ", part2: " use your smartphone in class.", options: ["must", "mustn't"], correct: "mustn't" },
+  { id: 3, missionId: 1, Icon: VolumeX, part1: "You ", part2: " talk when the teacher is talking.", options: ["must", "mustn't"], correct: "mustn't" },
+  { id: 4, missionId: 1, Icon: Shirt, part1: "You ", part2: " wear the school uniform.", options: ["must", "mustn't"], correct: "must" },
+  { id: 5, missionId: 2, Icon: BookOpen, part1: "Cathy: We ", part2: " start studying for the English test.", options: ["should", "shouldn't"], correct: "should" },
+  { id: 6, missionId: 2, Icon: Users, part1: "Alan: Yes! ", part2: " we ask Tina to study with us, too?", options: ["should", "shouldn't"], correct: "should" },
+  { id: 7, missionId: 2, Icon: AlertTriangle, part1: "Ben: That chicken is old. You ", part2: " eat it!", options: ["should", "shouldn't"], correct: "shouldn't" },
+  { id: 8, missionId: 2, Icon: Snowflake, part1: "Valerie: Well, you ", part2: " put old chicken back in the fridge!", options: ["should", "shouldn't"], correct: "shouldn't" },
+  { id: 9, missionId: 3, Icon: Activity, part1: "", part2: " you run quickly?", options: ["mustn't", "can't", "should", "must", "shouldn't", "can"], correct: "can" },
+  { id: 10, missionId: 3, Icon: Book, part1: "You ", part2: " make noise in the library. It's prohibited.", options: ["mustn't", "can't", "should", "must", "shouldn't", "can"], correct: "mustn't" },
+  { id: 11, missionId: 3, Icon: Dribbble, part1: "I ", part2: " meet you after school today. I've got a basketball game.", options: ["mustn't", "can't", "should", "must", "shouldn't", "can"], correct: "can't" },
+  { id: 12, missionId: 3, Icon: Thermometer, part1: "Is it cold outside? ", part2: " I wear a jacket?", options: ["mustn't", "can't", "should", "must", "shouldn't", "can"], correct: "should" },
+  { id: 13, missionId: 3, Icon: Car, part1: "It's foggy. You ", part2: " drive the car today.", options: ["mustn't", "can't", "should", "must", "shouldn't", "can"], correct: "shouldn't" },
+  { id: 14, missionId: 3, Icon: Film, part1: "An adult ", part2: " accompany young children to films at the cinema.", options: ["mustn't", "can't", "should", "must", "shouldn't", "can"], correct: "must" },
+  { id: 15, missionId: 4, Icon: Trophy, part1: "In 1896, ", part2: " 43 events at the Olympics.", options: ["there was", "there were", "there wasn't", "there weren't"], correct: "there were" },
+  { id: 16, missionId: 4, Icon: Users, part1: "", part2: " any women athletes until the Olympic Games in 1900.", options: ["there was", "there were", "there wasn't", "there weren't"], correct: "there weren't" },
+  { id: 17, missionId: 4, Icon: MountainSnow, part1: "At the 1998 games, ", part2: " a snowboarding event for the first time.", options: ["there was", "there were", "there wasn't", "there weren't"], correct: "there was" },
+  { id: 18, missionId: 4, Icon: CircleDashed, part1: "The symbol is new. ", part2: " an Olympic symbol until 1913.", options: ["there was", "there were", "there wasn't", "there weren't"], correct: "there wasn't" },
+  { id: 19, missionId: 4, Icon: Gamepad2, part1: "", part2: " an exciting game yesterday.", options: ["there was", "there were", "there wasn't", "there weren't"], correct: "there was" },
+  { id: 20, missionId: 4, Icon: Utensils, part1: "", part2: " meat pies at the game.", options: ["there was", "there were", "there wasn't", "there weren't"], correct: "there were" }
+];
+
+export default function App() {
+  const [view, setView] = useState('playing'); // 'playing' o 'finished'
+  const [currentQId, setCurrentQId] = useState(1);
+  const [answers, setAnswers] = useState({});
+  const [animatingBtn, setAnimatingBtn] = useState(null);
+  
+  // Estados para el Modo Profesor
+  const [showPrompt, setShowPrompt] = useState(false);
+  const [password, setPassword] = useState('');
+  const [isTeacherMode, setIsTeacherMode] = useState(false);
+  const [errorMsg, setErrorMsg] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.altKey && e.key.toLowerCase() === 'c') {
+        setShowPrompt(true);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const handleAnswer = (option) => {
+    if (animatingBtn) return;
+    setAnimatingBtn(option);
+    
+    const newAnswers = { ...answers, [currentQId]: option };
+    setAnswers(newAnswers);
+
+    // Animación y salto a la siguiente sin contestar
+    setTimeout(() => {
+      setAnimatingBtn(null);
+      const totalAnswered = Object.keys(newAnswers).length;
+      
+      if (totalAnswered === questions.length) {
+        setView('finished');
+      } else {
+        // Buscar la siguiente pregunta libre de forma inteligente
+        let nextId = currentQId;
+        for(let i = 1; i <= questions.length; i++) {
+          let checkId = ((currentQId + i - 1) % questions.length) + 1;
+          if (newAnswers[checkId] === undefined) {
+            nextId = checkId;
+            break;
+          }
+        }
+        setCurrentQId(nextId);
+      }
+    }, 600);
+  };
+
+  const handleTeacherLogin = (e) => {
+    e.preventDefault();
+    if (password.toLowerCase() === 'correction') {
+      setIsTeacherMode(true);
+      setShowPrompt(false);
+      setErrorMsg(false);
+    } else {
+      setErrorMsg(true);
+      setTimeout(() => setErrorMsg(false), 2000);
+    }
+    setPassword('');
+  };
+
+  const calculateScore = () => {
+    let correct = 0;
+    questions.forEach(q => {
+      if (answers[q.id] === q.correct) correct++;
+    });
+    return correct;
+  };
+
+  // --- VISTA 1: MODO PROFESOR (CORRECCIÓN) ---
+  if (isTeacherMode) {
+    const score = calculateScore();
+    return (
+      <div className="min-h-screen bg-gray-50 p-6 md:p-12 font-sans text-gray-800 print:p-0 print:bg-white">
+        <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden print:shadow-none print:border print:border-gray-200">
+          <div className="bg-indigo-600 p-6 text-white text-center relative print:bg-indigo-600">
+            <h1 className="text-3xl font-bold flex items-center justify-center gap-3">
+              <CheckCircle2 size={32} /> Panel de Corrección
+            </h1>
+            <p className="text-indigo-100 mt-2 text-lg">Aciertos: {score} de {questions.length}</p>
+            {/* Espacio para escribir el nombre al imprimir (solo visible en el PDF) */}
+            <div className="hidden print:block mt-6 p-4 bg-white text-left text-gray-800 rounded-xl border-2 border-indigo-200">
+              <p className="font-bold text-lg mb-2">Alumno/a: _________________________________________</p>
+              <p className="font-bold text-lg">Fecha: ____ / ____ / 20____</p>
+            </div>
+          </div>
+          
+          <div className="p-6 divide-y divide-gray-100">
+            {questions.map((q, index) => {
+              const userAnswer = answers[q.id];
+              const isCorrect = userAnswer === q.correct;
+              const isAnswered = userAnswer !== undefined;
+              
+              return (
+                <div key={q.id} className={`py-4 flex flex-col md:flex-row gap-4 items-start md:items-center justify-between ${!isAnswered ? 'opacity-50 grayscale' : ''}`}>
+                  <div className="flex-1 flex items-center gap-3">
+                    <div className="flex flex-col items-center justify-center w-8 text-gray-400">
+                      <span className="font-bold text-sm">{index + 1}</span>
+                    </div>
+                    <span className="text-lg">
+                      {q.part1}
+                      <span className={`font-bold border-b-2 mx-1 px-1 ${isCorrect ? 'text-green-600 border-green-600' : (!isAnswered ? 'text-gray-400 border-gray-400' : 'text-red-500 border-red-500')}`}>
+                        {userAnswer || 'sin contestar'}
+                      </span>
+                      {q.part2}
+                    </span>
+                  </div>
+                  
+                  <div className="flex items-center gap-2 shrink-0">
+                    {!isCorrect && isAnswered && (
+                      <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-bold flex items-center gap-1">
+                        Correcto: {q.correct}
+                      </span>
+                    )}
+                    {!isAnswered ? (
+                       <span className="text-gray-400 text-sm font-bold">Vacio</span>
+                    ) : (
+                       isCorrect ? <CheckCircle2 className="text-green-500" size={28} /> : <XCircle className="text-red-500" size={28} />
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="p-6 bg-gray-50 text-center flex flex-col sm:flex-row justify-center gap-4 no-print">
+            <button 
+              onClick={() => window.print()}
+              className="flex items-center justify-center gap-2 bg-indigo-100 text-indigo-700 px-8 py-3 rounded-xl font-bold hover:bg-indigo-200 transition-colors"
+            >
+              <Printer size={24} />
+              Imprimir / Guardar PDF
+            </button>
+            <button 
+              onClick={() => setIsTeacherMode(false)}
+              className="bg-gray-800 text-white px-8 py-3 rounded-xl font-bold hover:bg-gray-700 transition-colors"
+            >
+              Cerrar Corrección
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // --- MODAL DE CONTRASEÑA ---
+  const PasswordModal = () => (
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[100] p-4">
+      <div className="bg-white rounded-2xl p-8 max-w-sm w-full shadow-2xl relative animate-fade-in-up">
+        <button onClick={() => setShowPrompt(false)} className="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+          <XCircle size={24} />
+        </button>
+        <div className="text-center mb-6">
+          <div className="bg-indigo-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+            <Lock className="text-indigo-600" size={32} />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-800">Modo Profe</h2>
+          <p className="text-gray-500 text-sm mt-1">Introduce la palabra mágica</p>
+        </div>
+        <form onSubmit={handleTeacherLogin}>
+          <input
+            type="password"
+            autoFocus
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-indigo-500 focus:outline-none text-center text-lg mb-4"
+            placeholder="Contraseña..."
+          />
+          {errorMsg && <p className="text-red-500 text-sm text-center mb-4 animate-bounce">Contraseña incorrecta</p>}
+          <button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl transition-colors">
+            Desbloquear Corrección
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+
+  // --- VISTA 2: PANTALLA FINAL (VICTORIA) ---
+  if (view === 'finished') {
+    return (
+      <div className="min-h-screen bg-sky-50 flex flex-col items-center justify-center p-6 text-center relative overflow-hidden">
+        <button onClick={() => setShowPrompt(true)} className="absolute top-4 right-4 text-sky-200 hover:text-sky-400 transition-colors z-50">
+          <Lock size={24} />
+        </button>
+
+        <div className="bg-white rounded-3xl shadow-xl p-10 max-w-lg w-full animate-fade-in-up">
+          <Trophy className="text-yellow-400 w-32 h-32 mx-auto mb-6 drop-shadow-md" />
+          <h1 className="text-4xl font-extrabold text-sky-800 mb-4">¡Todas completadas!</h1>
+          <p className="text-xl text-gray-600 mb-8">
+            Has terminado todas las misiones. ¡Eres un campeón! 🌟<br/><br/>
+            Avisa a tu profe para que vea tu gran trabajo.
+          </p>
+          <div className="animate-pulse flex justify-center space-x-4">
+            <Star className="text-yellow-400 fill-yellow-400" size={40} />
+            <Star className="text-yellow-400 fill-yellow-400" size={48} />
+            <Star className="text-yellow-400 fill-yellow-400" size={40} />
+          </div>
+          
+          <button 
+             onClick={() => setView('playing')}
+             className="mt-8 px-6 py-3 bg-sky-100 text-sky-700 font-bold rounded-xl hover:bg-sky-200 transition-colors"
+          >
+             Revisar mis respuestas
+          </button>
+        </div>
+        {showPrompt && <PasswordModal />}
+      </div>
+    );
+  }
+
+  // --- VISTA 3: PANTALLA DE PREGUNTA CON PANEL SUPERIOR ---
+  const currentQ = questions.find(q => q.id === currentQId);
+  const currentMission = missionsData[currentQ.missionId];
+  const theme = currentMission.theme;
+  const QuestionIcon = currentQ.Icon;
+  const totalAnswered = Object.keys(answers).length;
+
+  return (
+    <div className={`min-h-screen ${theme.bg} transition-colors duration-500 flex flex-col font-sans relative`}>
+      
+      {/* PANEL DE NAVEGACIÓN SUPERIOR FIJO (DASHBOARD)
+        Aquí verá en todo momento el mapa completo y su progreso
+      */}
+      <div className="w-full bg-white shadow-md sticky top-0 z-40 px-2 py-4 flex flex-col items-center">
+        
+        {/* Cabecera del Panel */}
+        <div className="w-full max-w-5xl flex justify-between items-center mb-3 px-2">
+          <div className="flex items-center gap-2 text-gray-500 font-bold text-sm">
+             <Activity size={16} /> Panel de Misiones
+          </div>
+          <div className="text-sm font-bold bg-indigo-50 text-indigo-600 px-3 py-1 rounded-full">
+            Progreso: {totalAnswered} / {questions.length}
+          </div>
+          <button onClick={() => setShowPrompt(true)} className="text-gray-300 hover:text-gray-500 transition-colors">
+            <Lock size={18} />
+          </button>
+        </div>
+
+        {/* Los "Cuadritos" agrupados por misiones */}
+        <div className="max-w-5xl w-full flex flex-wrap justify-center gap-x-6 gap-y-3">
+          {Object.keys(missionsData).map(mId => {
+             const mission = missionsData[mId];
+             const missionQuestions = questions.filter(q => q.missionId === parseInt(mId));
+             const MissionIcon = mission.icon;
+             const isCurrentMission = currentQ.missionId === parseInt(mId);
+
+             return (
+               <div 
+                 key={mId} 
+                 className={`flex items-center gap-1.5 p-1.5 rounded-2xl border-2 transition-all duration-300
+                    ${isCurrentMission ? mission.theme.btnBorder + " bg-gray-50" : "border-transparent"}
+                 `}
+               >
+                 <div className={`px-1 ${isCurrentMission ? mission.theme.iconColor : 'text-gray-300'}`}>
+                   <MissionIcon size={20} />
+                 </div>
+                 
+                 {missionQuestions.map((q) => {
+                   const isAnswered = answers[q.id] !== undefined;
+                   const isActive = currentQId === q.id;
+
+                   return (
+                     <button
+                       key={q.id}
+                       onClick={() => setCurrentQId(q.id)}
+                       className={`
+                         w-10 h-10 md:w-12 md:h-12 rounded-xl font-bold flex flex-col items-center justify-center transition-all duration-200
+                         ${isActive 
+                           ? `ring-4 ring-offset-2 ${mission.theme.barFill} scale-110 z-10 shadow-lg text-white ${mission.theme.bg.replace('50', '600')}` 
+                           : 'hover:-translate-y-1 hover:shadow-md'
+                         }
+                         ${!isActive && isAnswered
+                           ? 'bg-gray-100 text-gray-400 border border-gray-200 shadow-inner'
+                           : (!isActive && `bg-white ${mission.theme.btnText} border-2 ${mission.theme.btnBorder} shadow-sm`)
+                         }
+                       `}
+                     >
+                       {isAnswered && !isActive ? <CheckCircle2 size={20} className="text-green-500" /> : <span className="text-sm md:text-base">{q.id}</span>}
+                     </button>
+                   );
+                 })}
+               </div>
+             );
+          })}
+        </div>
+      </div>
+
+      {/* Zona de la Pregunta Actual */}
+      <div className="flex-1 flex flex-col items-center justify-center p-6 w-full relative z-10">
+        <div className="max-w-4xl w-full animate-fade-in-up" key={currentQ.id}>
+          
+          {/* Título de la Misión Actual */}
+          <div className="flex justify-center mb-6">
+             <div className={`px-6 py-2 rounded-full font-bold shadow-sm bg-white ${theme.text}`}>
+               {currentMission.title}
+             </div>
+          </div>
+
+          <div className="bg-white rounded-3xl shadow-xl p-8 md:p-12 mb-8 text-center min-h-[250px] flex flex-col items-center justify-center relative overflow-hidden">
+            <div className={`absolute -right-10 -bottom-10 opacity-5 ${theme.text}`}>
+              <QuestionIcon size={250} />
+            </div>
+
+            <div className={`mb-6 p-4 rounded-full ${theme.barBg} ${theme.text} shadow-sm animate-bounce-slow`}>
+              <QuestionIcon size={48} />
+            </div>
+
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-medium text-gray-800 leading-tight z-10">
+              {currentQ.part1}
+              <span className={`inline-block border-b-4 mx-3 w-32 md:w-40 rounded-t-lg transition-all duration-300 h-10 md:h-12 align-bottom ${theme.blank}`}>
+                 {/* Si ya la había contestado antes, le mostramos lo que puso en pequeñito y tachado visualmente? No, mejor no para no confundir. */}
+              </span>
+              {currentQ.part2}
+            </h2>
+          </div>
+
+          {/* Botones de Respuesta */}
+          <div className={`grid gap-4 md:gap-6 ${currentQ.options.length > 2 ? 'grid-cols-2 md:grid-cols-3' : 'grid-cols-1 md:grid-cols-2'}`}>
+            {currentQ.options.map((option, i) => {
+              const isAnimating = animatingBtn === option;
+              const isPreviouslySelected = answers[currentQ.id] === option;
+
+              return (
+                <button
+                  key={i}
+                  onClick={() => handleAnswer(option)}
+                  disabled={animatingBtn !== null}
+                  className={`
+                    relative px-6 py-6 md:py-8 rounded-2xl text-2xl md:text-3xl font-bold shadow-sm 
+                    transition-all duration-200 transform border-2
+                    ${isAnimating 
+                      ? `${theme.btnActive} text-white scale-95 shadow-inner border-transparent` 
+                      : (isPreviouslySelected 
+                          ? `${theme.barBg} ${theme.text} border-transparent shadow-inner` // Si ya la había marcado, se ve distinta
+                          : `bg-white ${theme.btnText} ${theme.btnHover} hover:scale-105 hover:shadow-md ${theme.btnBorder}`)
+                    }
+                  `}
+                >
+                  {option}
+                  {isPreviouslySelected && !isAnimating && (
+                    <CheckCircle2 size={24} className="absolute top-4 right-4 text-green-500 opacity-50" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+        </div>
+      </div>
+
+      {showPrompt && <PasswordModal />}
+
+      <style dangerouslySetInnerHTML={{__html: `
+        @media print {
+          body { background-color: white !important; }
+          .no-print { display: none !important; }
+          * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
+        }
+        @keyframes fadeInUp {
+          from { opacity: 0; transform: translateY(15px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+          animation: fadeInUp 0.3s ease-out forwards;
+        }
+        @keyframes bounceSlow {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-10px); }
+        }
+        .animate-bounce-slow {
+          animation: bounceSlow 3s ease-in-out infinite;
+        }
+      `}} />
+    </div>
+  );
+}
